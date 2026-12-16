@@ -90,6 +90,9 @@ public class CustomerOrder : MonoBehaviour
     /// <summary>订单变化（生成新需求时触发），耐心条和预览都用它刷新</summary>
     public event System.Action<ParcelOrder> OrderChanged;
 
+    /// <summary>交付判定结果：参数为「尺寸是否正确, 颜色是否正确」，尺寸和颜色分开告诉外部</summary>
+    public event System.Action<bool, bool> DeliveryJudged;
+
     /// <summary>每次换需求自增，用来判断需求是否已经被别人换过</summary>
     public int Version { get; private set; }
 
@@ -190,9 +193,14 @@ public class CustomerOrder : MonoBehaviour
     /// </summary>
     public bool JudgeDelivery(Rigidbody rb)
     {
-        bool correct = Matches(rb);
+        bool sizeCorrect = MatchesSize(rb);
+        bool colorCorrect = MatchesColor(rb);
+        bool correct = sizeCorrect && colorCorrect;
+
         if (patience == null) patience = GetComponent<CustomerPatience>();
         if (patience != null) patience.NotifyDelivered(correct);
+
+        DeliveryJudged?.Invoke(sizeCorrect, colorCorrect);
 
         return correct;
     }
@@ -200,14 +208,25 @@ public class CustomerOrder : MonoBehaviour
     /// <summary>尺寸和颜色是否都符合当前订单</summary>
     public bool Matches(Rigidbody rb)
     {
+        return MatchesSize(rb) && MatchesColor(rb);
+    }
+
+    /// <summary>尺寸是否符合当前订单</summary>
+    public bool MatchesSize(Rigidbody rb)
+    {
         if (rb == null) return false;
 
         GrabbableItem item = rb.GetComponentInParent<GrabbableItem>();
-        ParcelFeature feature = rb.GetComponentInChildren<ParcelFeature>(true);
-        if (item == null || feature == null) return false;
+        return item != null && CurrentOrder.Size == ToOrderSize(item.Size);
+    }
 
-        return CurrentOrder.Size == ToOrderSize(item.Size)
-            && CurrentOrder.SameColor(feature.CurrentColor);
+    /// <summary>颜色是否符合当前订单（只看颜色，不看尺寸）</summary>
+    public bool MatchesColor(Rigidbody rb)
+    {
+        if (rb == null) return false;
+
+        ParcelFeature feature = rb.GetComponentInChildren<ParcelFeature>(true);
+        return feature != null && CurrentOrder.SameColor(feature.CurrentColor);
     }
 
     public static OrderSize ToOrderSize(GrabbableItem.ItemSize size)
