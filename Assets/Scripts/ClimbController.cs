@@ -70,6 +70,7 @@ public class ClimbController : MonoBehaviour
         TryMountRider();
     }
 
+    /// <summary>尝试把检测范围内最近的其他玩家举到自己头顶</summary>
     private void TryMountRider()
     {
         // 我要当底座，自己不能拿着快递
@@ -132,6 +133,32 @@ public class ClimbController : MonoBehaviour
         }
 
         top.SnapToCarrier();
+    }
+
+    /// <summary>
+    /// 由 UPControl 调用：从下方玩家身上下来，按 relativeOffset 放到对方身侧。
+    /// relativeOffset 是相对下方玩家的本地坐标（默认 X 轴方向，Y = 0 与对方同高，即回到地面）。
+    /// </summary>
+    public bool DismountBeside(Vector3 relativeOffset)
+    {
+        ClimbController lower = carrier;
+        if (lower == null) return false;
+
+        lower.rider = null;
+        carrier = null;
+
+        Transform lowerT = lower.transform;
+        Vector3 target = lowerT.position + lowerT.rotation * relativeOffset;
+
+        // 先摆好位置再交还物理，避免落地瞬间被旧位置的重力拉偏
+        transform.SetPositionAndRotation(target, lowerT.rotation);
+        RestorePhysics();
+        grab.RefreshHold();
+
+        // 下方玩家恢复抓取 / 取件
+        lower.grab.InputLocked = false;
+        lower.throwCtl.InputLocked = false;
+        return true;
     }
 
     /// <summary>

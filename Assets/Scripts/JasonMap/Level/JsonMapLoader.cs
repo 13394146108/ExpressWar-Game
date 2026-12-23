@@ -6,17 +6,17 @@ using UnityEngine;
 using UnityEngine.Networking;
 
 /// <summary>
-/// ´Ó JSON ¶şÎ¬Êı×éÉú³É²Ö¿âµØÍ¼¡£
+/// ä» JSON äºŒç»´æ•°ç»„ç”Ÿæˆä»“åº“åœ°å›¾ã€‚
 ///
-/// Êı×ÖÔ¼¶¨£º
-///   0  = ¿Õ¸ñ
-///   1  = µØÃæ£¬Ò²ÓÃÓÚ×Ô¶¯ÆÌÔÚÎïÌåÏÂ·½
-///   99 = ¶à¸ñÎïÌåµÄºóĞøÕ¼Î»¸ñ£¬Ö»ÆÌµØÃæ
-///   ÆäËûÕıÕûÊı = ÎïÌåÃªµã£¬ÆÌµØºóÉú³É¶ÔÓ¦ Prefab
+/// æ•°å­—çº¦å®šï¼š
+///   0  = ç©ºæ ¼
+///   1  = åœ°é¢ï¼Œä¹Ÿç”¨äºè‡ªåŠ¨é“ºåœ¨ç‰©ä½“ä¸‹æ–¹
+///   99 = å¤šæ ¼ç‰©ä½“çš„åç»­å ä½æ ¼ï¼Œåªé“ºåœ°é¢
+///   å…¶ä»–æ­£æ•´æ•° = ç‰©ä½“é”šç‚¹ï¼Œé“ºåœ°åç”Ÿæˆå¯¹åº” Prefab
 ///
-/// JSON µÄĞĞÑØ±¾µØ -Z ·½Ïò£¬ÁĞÑØ±¾µØ +X ·½Ïò¡£
-/// ¶à¸ñÎïÌåÒÔ±àºÅ¸ñÎªÃªµã£¬ÆäËûÕ¼ÓÃ¸ñĞ´ 99¡£Footprint ¶¨ÒåÄ¬ÈÏ³¯ÏòµÄÕ¼µØ£¬
-/// Ğı×ªÃªµãÖÜÎ§µÄ 99 ¿ÉÒÔÈÃÎïÌå×ªÏò¡£ÎïÌåÄ¬ÈÏ·ÅÔÚÕ¼µØÇøÓòµÄÖĞĞÄ¡£
+/// JSON çš„è¡Œæ²¿æœ¬åœ° -Z æ–¹å‘ï¼Œåˆ—æ²¿æœ¬åœ° +X æ–¹å‘ã€‚
+/// å¤šæ ¼ç‰©ä½“ä»¥ç¼–å·æ ¼ä¸ºé”šç‚¹ï¼Œå…¶ä»–å ç”¨æ ¼å†™ 99ã€‚Footprint å®šä¹‰é»˜è®¤æœå‘çš„å åœ°ï¼Œ
+/// æ—‹è½¬é”šç‚¹å‘¨å›´çš„ 99 å¯ä»¥è®©ç‰©ä½“è½¬å‘ã€‚ç‰©ä½“é»˜è®¤æ”¾åœ¨å åœ°åŒºåŸŸçš„ä¸­å¿ƒã€‚
 /// </summary>
 [DisallowMultipleComponent]
 public class JsonMapLoader : MonoBehaviour
@@ -27,31 +27,34 @@ public class JsonMapLoader : MonoBehaviour
     public enum JsonSource
     {
         StreamingAssets,
-        TextAsset
+        TextAsset,
+
+        /// <summary>æŒ‰ LevelManager ä¸­å½“å‰é€‰ä¸­çš„å…³å¡è¯»å–å…¶ç»‘å®šçš„ JSONã€‚</summary>
+        CurrentLevel
     }
 
     [Serializable]
     public class TilePrefabMapping
     {
-        [Tooltip("JSON ÖĞÊ¹ÓÃµÄ±àºÅ¡£1 ÓÃÓÚµØÃæ£¬0 ºÍ 99 ²»ÄÜÅäÖÃ¡£")]
+        [Tooltip("JSON ä¸­ä½¿ç”¨çš„ç¼–å·ã€‚1 ç”¨äºåœ°é¢ï¼Œ0 å’Œ 99 ä¸èƒ½é…ç½®ã€‚")]
         [Min(1)] public int Id = 1;
 
-        [Tooltip("½öÓÃÓÚ Inspector ºÍ±¨´íĞÅÏ¢¡£")]
-        public string DisplayName = "µØÃæ";
+        [Tooltip("ä»…ç”¨äº Inspector å’ŒæŠ¥é”™ä¿¡æ¯ã€‚")]
+        public string DisplayName = "åœ°é¢";
 
-        [Tooltip("Õâ¸ö±àºÅÒªÉú³ÉµÄ Prefab¡£")]
+        [Tooltip("è¿™ä¸ªç¼–å·è¦ç”Ÿæˆçš„ Prefabã€‚")]
         public GameObject Prefab;
 
-        [Tooltip("Ä¬ÈÏ³¯ÏòµÄÕ¼µØ³ß´ç£ºX ÊÇÏòÓÒµÄÁĞÊı£¬Y ÊÇÏòÏÂµÄĞĞÊı¡£ºáÏòË«¸ñ»õ¼ÜÌî (2, 1)¡£")]
+        [Tooltip("é»˜è®¤æœå‘çš„å åœ°å°ºå¯¸ï¼šX æ˜¯å‘å³çš„åˆ—æ•°ï¼ŒY æ˜¯å‘ä¸‹çš„è¡Œæ•°ã€‚æ¨ªå‘åŒæ ¼è´§æ¶å¡« (2, 1)ã€‚")]
         public Vector2Int Footprint = Vector2Int.one;
 
-        [Tooltip("Ä¬ÈÏ³¯ÏòµÄÎ»ÖÃÆ«ÒÆ£¬»á¸úËæÎïÌåÒ»Æğ×ªÏò¡£")]
+        [Tooltip("é»˜è®¤æœå‘çš„ä½ç½®åç§»ï¼Œä¼šè·Ÿéšç‰©ä½“ä¸€èµ·è½¬å‘ã€‚")]
         public Vector3 PositionOffset;
 
-        [Tooltip("Prefab Ä¬ÈÏ³¯ÏòµÄ±¾µØĞı×ª£¬ÆäÉÏÔÙµş¼ÓÓÉ 99 ÍÆ¶ÏµÄ×ª½Ç¡£")]
+        [Tooltip("Prefab é»˜è®¤æœå‘çš„æœ¬åœ°æ—‹è½¬ï¼Œå…¶ä¸Šå†å åŠ ç”± 99 æ¨æ–­çš„è½¬è§’ã€‚")]
         public Vector3 RotationEuler;
 
-        [Tooltip("¹´Ñ¡ºó·ÅÔÚÕû¸öÕ¼µØÇøÓòÖĞĞÄ£»È¡Ïûºó·ÅÔÚ±àºÅ¸ñÖĞĞÄ¡£")]
+        [Tooltip("å‹¾é€‰åæ”¾åœ¨æ•´ä¸ªå åœ°åŒºåŸŸä¸­å¿ƒï¼›å–æ¶ˆåæ”¾åœ¨ç¼–å·æ ¼ä¸­å¿ƒã€‚")]
         public bool CenterOnFootprint = true;
     }
 
@@ -72,7 +75,7 @@ public class JsonMapLoader : MonoBehaviour
 
             int x = singleCell ? 0 : Mathf.Max(1, mapping.Footprint.x) - 1;
             int y = singleCell ? 0 : Mathf.Max(1, mapping.Footprint.y) - 1;
-            // ĞĞÑØ -Z ·½Ïò£¬Òò´Ë Unity µÄ +90¡ã Y Ğı×ª½« +X ×ªÏòÏÂÒ»ĞĞ¡£
+            // è¡Œæ²¿ -Z æ–¹å‘ï¼Œå› æ­¤ Unity çš„ +90Â° Y æ—‹è½¬å°† +X è½¬å‘ä¸‹ä¸€è¡Œã€‚
             Vector2Int diagonal;
             switch (quarterTurns)
             {
@@ -96,54 +99,53 @@ public class JsonMapLoader : MonoBehaviour
         public Vector3 origin;
     }
 
-    [Header("JSON À´Ô´")]
+    [Header("JSON æ¥æº")]
     [SerializeField] private JsonSource jsonSource = JsonSource.StreamingAssets;
 
-    [Tooltip("Ïà¶ÔÓÚ Assets/StreamingAssets µÄÂ·¾¶¡£Ä¬ÈÏÄ£°åÎ»ÓÚ Maps/WarehouseMap.json¡£")]
+    [Tooltip("Json Source ä¸º StreamingAssets æ—¶è¯»å–ï¼›ä¸º CurrentLevel ä¸”æœªé€‰å…³æ—¶ä½œä¸ºå…œåº•ã€‚é»˜è®¤æ¨¡æ¿ä½äº Maps/WarehouseMap.jsonã€‚")]
     [SerializeField] private string streamingAssetsRelativePath = "Maps/WarehouseMap.json";
 
-    [Tooltip("Json Source Ñ¡Ôñ TextAsset Ê±£¬´ÓÕâÀï¶ÁÈ¡¡£")]
+    [Tooltip("Json Source ä¸º TextAsset æ—¶è¯»å–ï¼›ä¸º CurrentLevel ä¸”æœªé€‰å…³æ—¶ä½œä¸ºå…œåº•ã€‚")]
     [SerializeField] private TextAsset mapJsonAsset;
 
-    [Header("Éú³ÉÉèÖÃ")]
-    [Tooltip("JSON Î´Ìá¹©ÓĞĞ§ cellSize Ê±Ê¹ÓÃµÄ¸ñ×Ó±ß³¤£¨Unity ÊÀ½çµ¥Î»£©¡£")]
-    [Min(0.01f)][SerializeField] private float fallbackCellSize = 1f;
+    [Header("ç”Ÿæˆè®¾ç½®")]
+    [Tooltip("JSON æœªæä¾›æœ‰æ•ˆ cellSize æ—¶ä½¿ç”¨çš„æ ¼å­è¾¹é•¿ï¼ˆUnity ä¸–ç•Œå•ä½ï¼‰ã€‚")]
+    [Min(0.01f)] [SerializeField] private float fallbackCellSize = 1f;
 
-    [Tooltip("Éú³É¸ù½ÚµãµÄ¸¸ÎïÌå£»Áô¿ÕÊ±Ê¹ÓÃµ±Ç° JsonMapLoader ÎïÌå¡£")]
+    [Tooltip("ç”Ÿæˆæ ¹èŠ‚ç‚¹çš„çˆ¶ç‰©ä½“ï¼›ç•™ç©ºæ—¶ä½¿ç”¨å½“å‰ JsonMapLoader ç‰©ä½“ã€‚")]
     [SerializeField] private Transform generatedRootParent;
 
-    [Tooltip("½øÈë Play Ä£Ê½Ê±×Ô¶¯¶ÁÈ¡ JSON ²¢Éú³ÉµØÍ¼¡£")]
+    [Tooltip("è¿›å…¥ Play æ¨¡å¼æ—¶è‡ªåŠ¨è¯»å– JSON å¹¶ç”Ÿæˆåœ°å›¾ã€‚")]
     [SerializeField] private bool loadOnStart = true;
 
-    [Tooltip("ÖØĞÂÉú³ÉÇ°Ïú»ÙÉÏÒ»ÕÅµØÍ¼¡£")]
+    [Tooltip("é‡æ–°ç”Ÿæˆå‰é”€æ¯ä¸Šä¸€å¼ åœ°å›¾ã€‚")]
     [SerializeField] private bool replaceExistingMap = true;
 
-    [Tooltip("¶à¸ñÎïÌåµÄºóĞø¸ñ±ØĞëÊÇ 99¡£½¨Òé±£³Ö¹´Ñ¡¡£")]
+    [Tooltip("å¤šæ ¼ç‰©ä½“çš„åç»­æ ¼å¿…é¡»æ˜¯ 99ã€‚å»ºè®®ä¿æŒå‹¾é€‰ã€‚")]
     [SerializeField] private bool requireContinuation99 = true;
 
-    [Tooltip("¹´Ñ¡ºó£¬·¢ÏÖÎ´Öª±àºÅ¡¢Ô½½ç¡¢ÖØµş»ò¹ÂÁ¢ 99 Ê±Í£Ö¹Éú³É£»È¡ÏûºóÖ»¾¯¸æ¡£")]
+    [Tooltip("å‹¾é€‰åï¼Œå‘ç°æœªçŸ¥ç¼–å·ã€è¶Šç•Œã€é‡å æˆ–å­¤ç«‹ 99 æ—¶åœæ­¢ç”Ÿæˆï¼›å–æ¶ˆååªè­¦å‘Šã€‚")]
     [SerializeField] private bool strictValidation = true;
 
-    [Header("±àºÅµ½ Prefab µÄÓ³Éä")]
-    [SerializeField]
-    private TilePrefabMapping[] tileMappings =
+    [Header("ç¼–å·åˆ° Prefab çš„æ˜ å°„")]
+    [SerializeField] private TilePrefabMapping[] tileMappings =
     {
         new TilePrefabMapping
         {
             Id = GroundId,
-            DisplayName = "µØÃæ",
+            DisplayName = "åœ°é¢",
             Footprint = Vector2Int.one
         },
         new TilePrefabMapping
         {
             Id = 2,
-            DisplayName = "»õ¼Ü",
+            DisplayName = "è´§æ¶",
             Footprint = new Vector2Int(2, 1)
         },
         new TilePrefabMapping
         {
             Id = 3,
-            DisplayName = "³ö»õ¿Ú",
+            DisplayName = "å‡ºè´§å£",
             Footprint = Vector2Int.one
         }
     };
@@ -155,10 +157,10 @@ public class JsonMapLoader : MonoBehaviour
     public Transform GeneratedRoot => generatedRoot;
     public string LoadedMapName { get; private set; }
 
-    /// <summary>µØÍ¼³É¹¦Éú³Éºó´¥·¢£¬²ÎÊıÎª±¾¼ÓÔØÆ÷¡£</summary>
+    /// <summary>åœ°å›¾æˆåŠŸç”Ÿæˆåè§¦å‘ï¼Œå‚æ•°ä¸ºæœ¬åŠ è½½å™¨ã€‚</summary>
     public event Action<JsonMapLoader> MapGenerated;
 
-    /// <summary>ÒÑÉú³ÉµÄµØÍ¼±»Ïú»Ùºó´¥·¢£¬²ÎÊıÎª±¾¼ÓÔØÆ÷¡£</summary>
+    /// <summary>å·²ç”Ÿæˆçš„åœ°å›¾è¢«é”€æ¯åè§¦å‘ï¼Œå‚æ•°ä¸ºæœ¬åŠ è½½å™¨ã€‚</summary>
     public event Action<JsonMapLoader> MapDestroyed;
 
     private void Start()
@@ -173,7 +175,7 @@ public class JsonMapLoader : MonoBehaviour
     }
 
     /// <summary>
-    /// ÓÎÏ·¹ÜÀíÆ÷¿ÉÔÚÒ»¾Ö¿ªÊ¼Ê±µ÷ÓÃ£»Ò²¿ÉÖ±½Ó°ó¶¨µ½ Button / UnityEvent¡£
+    /// æ¸¸æˆç®¡ç†å™¨å¯åœ¨ä¸€å±€å¼€å§‹æ—¶è°ƒç”¨ï¼›ä¹Ÿå¯ç›´æ¥ç»‘å®šåˆ° Button / UnityEventã€‚
     /// </summary>
     public void StartGame()
     {
@@ -181,19 +183,19 @@ public class JsonMapLoader : MonoBehaviour
     }
 
     /// <summary>
-    /// ÓÎÏ·¹ÜÀíÆ÷¿ÉÔÚÒ»¾Ö½áÊøÊ±µ÷ÓÃ£»³¡¾°Ğ¶ÔØÊ±Ò²»áÓÉ OnDestroy ×Ô¶¯ÇåÀí¡£
+    /// æ¸¸æˆç®¡ç†å™¨å¯åœ¨ä¸€å±€ç»“æŸæ—¶è°ƒç”¨ï¼›åœºæ™¯å¸è½½æ—¶ä¹Ÿä¼šç”± OnDestroy è‡ªåŠ¨æ¸…ç†ã€‚
     /// </summary>
     public void EndGame()
     {
         DestroyGeneratedMap();
     }
 
-    /// <summary>°´ Inspector ÖĞÅäÖÃµÄÀ´Ô´¶ÁÈ¡ JSON ²¢Éú³ÉµØÍ¼¡£</summary>
+    /// <summary>æŒ‰ Inspector ä¸­é…ç½®çš„æ¥æºè¯»å– JSON å¹¶ç”Ÿæˆåœ°å›¾ã€‚</summary>
     public void GenerateMap()
     {
         if (!Application.isPlaying)
         {
-            Debug.LogWarning("[JsonMapLoader] µØÍ¼ÔËĞĞÊ±Éú³É£¬Çë½øÈë Play Ä£Ê½ºóµ÷ÓÃ¡£", this);
+            Debug.LogWarning("[JsonMapLoader] åœ°å›¾è¿è¡Œæ—¶ç”Ÿæˆï¼Œè¯·è¿›å…¥ Play æ¨¡å¼åè°ƒç”¨ã€‚", this);
             return;
         }
 
@@ -204,13 +206,13 @@ public class JsonMapLoader : MonoBehaviour
     }
 
     /// <summary>
-    /// Ö±½ÓÊ¹ÓÃÒ»¶Î JSON Éú³ÉµØÍ¼£¬±ãÓÚÍøÂç¹Ø¿¨¡¢´æµµÏµÍ³»ò²âÊÔ´úÂëµ÷ÓÃ¡£
-    /// ³É¹¦·µ»Ø true¡£
+    /// ç›´æ¥ä½¿ç”¨ä¸€æ®µ JSON ç”Ÿæˆåœ°å›¾ï¼Œä¾¿äºç½‘ç»œå…³å¡ã€å­˜æ¡£ç³»ç»Ÿæˆ–æµ‹è¯•ä»£ç è°ƒç”¨ã€‚
+    /// æˆåŠŸè¿”å› trueã€‚
     /// </summary>
     public bool GenerateFromJson(string json)
     {
-        // Íâ²¿ÔÚÒì²½¶ÁÈ¡ÉĞÎ´½áÊøÊ±Ö±½ÓÌá¹© JSON£¬Ó¦ÒÔÕâ´Îµ÷ÓÃÎª×¼¡£
-        // LoadAndGenerateRoutine ÔÚµ÷ÓÃ±¾·½·¨Ç°»áÏÈ°Ñ loadRoutine ÖÃ¿Õ£¬Òò´Ë²»»áÍ£µô×Ô¼º¡£
+        // å¤–éƒ¨åœ¨å¼‚æ­¥è¯»å–å°šæœªç»“æŸæ—¶ç›´æ¥æä¾› JSONï¼Œåº”ä»¥è¿™æ¬¡è°ƒç”¨ä¸ºå‡†ã€‚
+        // LoadAndGenerateRoutine åœ¨è°ƒç”¨æœ¬æ–¹æ³•å‰ä¼šå…ˆæŠŠ loadRoutine ç½®ç©ºï¼Œå› æ­¤ä¸ä¼šåœæ‰è‡ªå·±ã€‚
         if (loadRoutine != null)
         {
             StopCoroutine(loadRoutine);
@@ -219,13 +221,13 @@ public class JsonMapLoader : MonoBehaviour
 
         if (string.IsNullOrWhiteSpace(json))
         {
-            Debug.LogError("[JsonMapLoader] JSON ÄÚÈİÎª¿Õ£¬ÎŞ·¨Éú³ÉµØÍ¼¡£", this);
+            Debug.LogError("[JsonMapLoader] JSON å†…å®¹ä¸ºç©ºï¼Œæ— æ³•ç”Ÿæˆåœ°å›¾ã€‚", this);
             return false;
         }
 
         if (generatedRoot != null && !replaceExistingMap)
         {
-            Debug.LogWarning("[JsonMapLoader] µØÍ¼ÒÑ¾­´æÔÚ£¬Replace Existing Map Î´¹´Ñ¡¡£", this);
+            Debug.LogWarning("[JsonMapLoader] åœ°å›¾å·²ç»å­˜åœ¨ï¼ŒReplace Existing Map æœªå‹¾é€‰ã€‚", this);
             return false;
         }
 
@@ -239,7 +241,7 @@ public class JsonMapLoader : MonoBehaviour
         }
         catch (Exception exception)
         {
-            Debug.LogError($"[JsonMapLoader] JSON ½âÎöÊ§°Ü£º{exception.Message}", this);
+            Debug.LogError($"[JsonMapLoader] JSON è§£æå¤±è´¥ï¼š{exception.Message}", this);
             return false;
         }
 
@@ -255,7 +257,7 @@ public class JsonMapLoader : MonoBehaviour
                                            out List<Vector2Int> automaticGroundCells);
         if (gridErrors.Count > 0 && !requireContinuation99)
         {
-            // ¾ÉµØÍ¼ÔÊĞíÓÃ 0 Ìî³äÕ¼µØ¡£Èç¹ûÍÆ¶ÏÊ§°Ü£¬ÔÙÊÔÕûÕÅµØÍ¼µÄÄ¬ÈÏ³¯Ïò¡£
+            // æ—§åœ°å›¾å…è®¸ç”¨ 0 å¡«å……å åœ°ã€‚å¦‚æœæ¨æ–­å¤±è´¥ï¼Œå†è¯•æ•´å¼ åœ°å›¾çš„é»˜è®¤æœå‘ã€‚
             List<string> defaultErrors = PlanGrid(grid, lookup, out List<GridPlacement> defaultPlacements,
                                                   out List<Vector2Int> defaultGroundCells, useDefaultOrientation: true);
             if (defaultErrors.Count == 0)
@@ -277,7 +279,7 @@ public class JsonMapLoader : MonoBehaviour
         bool canSpawnGround = ground != null && ground.Prefab != null;
         if (automaticGroundCells.Count > 0 && !canSpawnGround)
         {
-            Debug.LogError("[JsonMapLoader] ÇëÔÚ Tile Mappings ÖĞÎª±àºÅ 1 Ö¸¶¨µØÃæ Prefab¡£", this);
+            Debug.LogError("[JsonMapLoader] è¯·åœ¨ Tile Mappings ä¸­ä¸ºç¼–å· 1 æŒ‡å®šåœ°é¢ Prefabã€‚", this);
             return false;
         }
 
@@ -329,8 +331,8 @@ public class JsonMapLoader : MonoBehaviour
 
         LoadedMapName = mapName;
         Debug.Log(
-            $"[JsonMapLoader] µØÍ¼¡°{mapName}¡±Éú³ÉÍê³É£º{grid[0].Length}¡Á{grid.Length} ¸ñ£¬" +
-            $"¹² {instanceCount} ¸öÎïÌå¡£",
+            $"[JsonMapLoader] åœ°å›¾â€œ{mapName}â€ç”Ÿæˆå®Œæˆï¼š{grid[0].Length}Ã—{grid.Length} æ ¼ï¼Œ" +
+            $"å…± {instanceCount} ä¸ªç‰©ä½“ã€‚",
             this);
         MapGenerated?.Invoke(this);
         return true;
@@ -351,7 +353,7 @@ public class JsonMapLoader : MonoBehaviour
         instance.transform.localRotation = turn * Quaternion.Euler(mapping.RotationEuler);
     }
 
-    /// <summary>Ïú»Ù±¾¼ÓÔØÆ÷Éú³ÉµÄÕûÕÅµØÍ¼¡£</summary>
+    /// <summary>é”€æ¯æœ¬åŠ è½½å™¨ç”Ÿæˆçš„æ•´å¼ åœ°å›¾ã€‚</summary>
     public void DestroyGeneratedMap()
     {
         if (loadRoutine != null)
@@ -367,7 +369,7 @@ public class JsonMapLoader : MonoBehaviour
         generatedRoot = null;
         LoadedMapName = null;
 
-        // Destroy »áÑÓ³Ùµ½Ö¡Ä©£»ÏÈÒş²Ø¿ÉÒÔ±ÜÃâÍ¬Ò»Ö¡ÖØ¿ªÊ±¶ÌÔİ³öÏÖÁ½ÕÅµØÍ¼¡£
+        // Destroy ä¼šå»¶è¿Ÿåˆ°å¸§æœ«ï¼›å…ˆéšè—å¯ä»¥é¿å…åŒä¸€å¸§é‡å¼€æ—¶çŸ­æš‚å‡ºç°ä¸¤å¼ åœ°å›¾ã€‚
         rootObject.SetActive(false);
         if (Application.isPlaying)
             Destroy(rootObject);
@@ -379,34 +381,54 @@ public class JsonMapLoader : MonoBehaviour
 
     private IEnumerator LoadAndGenerateRoutine()
     {
+        TextAsset assetSource = null;
+        string relativePath = null;
+
+        switch (jsonSource)
+        {
+            case JsonSource.TextAsset:
+                assetSource = mapJsonAsset;
+                break;
+
+            case JsonSource.StreamingAssets:
+                relativePath = streamingAssetsRelativePath;
+                break;
+
+            case JsonSource.CurrentLevel:
+            {
+                LevelManager levelManager = LevelManager.Instance;
+                if (levelManager != null &&
+                    levelManager.TryGetCurrentMapSource(out assetSource, out relativePath))
+                {
+                    Debug.Log($"[JsonMapLoader] ä½¿ç”¨å…³å¡ {levelManager.CurrentLevelId} çš„åœ°å›¾é…ç½®ã€‚", this);
+                }
+                else
+                {
+                    // ç›´æ¥æ‰“å¼€æ¸¸æˆåœºæ™¯è°ƒè¯•æ—¶å…è®¸å›é€€åˆ° Inspector é…ç½®ï¼Œé¿å…æ‹¿ä¸åˆ°å…³å¡å°±ç™½å±ã€‚
+                    Debug.LogWarning(
+                        "[JsonMapLoader] å½“å‰æ²¡æœ‰å·²é€‰å…³å¡ï¼Œå›é€€åˆ° Inspector ä¸­é…ç½®çš„ JSONã€‚" +
+                        "è‹¥è¦ä»é€‰å…³ç•Œé¢è¿›å…¥ï¼Œè¯·æ£€æŸ¥ LevelManager ä¸ LevelDatabase é…ç½®ã€‚", this);
+                    assetSource = mapJsonAsset;
+                    relativePath = streamingAssetsRelativePath;
+                }
+
+                break;
+            }
+        }
+
         string json = null;
 
-        if (jsonSource == JsonSource.TextAsset)
+        if (assetSource != null)
         {
-            if (mapJsonAsset == null)
-            {
-                Debug.LogError("[JsonMapLoader] Json Source ÊÇ TextAsset£¬µ«Ã»ÓĞÖ¸¶¨ Map Json Asset¡£", this);
-                loadRoutine = null;
-                yield break;
-            }
-
-            json = mapJsonAsset.text;
+            json = assetSource.text;
         }
-        else
+        else if (!string.IsNullOrWhiteSpace(relativePath))
         {
-            if (string.IsNullOrWhiteSpace(streamingAssetsRelativePath))
-            {
-                Debug.LogError("[JsonMapLoader] Streaming Assets Relative Path ²»ÄÜÎª¿Õ¡£", this);
-                loadRoutine = null;
-                yield break;
-            }
-
-            string relativePath = streamingAssetsRelativePath
-                .TrimStart('/', '\\')
+            string normalizedPath = relativePath.TrimStart('/', '\\').Replace('\\', '/');
+            string fullPath = Path.Combine(Application.streamingAssetsPath, normalizedPath)
                 .Replace('\\', '/');
-            string fullPath = Path.Combine(Application.streamingAssetsPath, relativePath)
-                .Replace('\\', '/');
-            string uri = fullPath.Contains("://") || fullPath.StartsWith("jar:", StringComparison.OrdinalIgnoreCase)
+            string uri = fullPath.Contains("://") ||
+                         fullPath.StartsWith("jar:", StringComparison.OrdinalIgnoreCase)
                 ? fullPath
                 : new Uri(fullPath).AbsoluteUri;
 
@@ -417,13 +439,25 @@ public class JsonMapLoader : MonoBehaviour
                 if (request.result != UnityWebRequest.Result.Success)
                 {
                     Debug.LogError(
-                        $"[JsonMapLoader] ¶ÁÈ¡µØÍ¼ JSON Ê§°Ü£º{fullPath}\n{request.error}", this);
+                        $"[JsonMapLoader] è¯»å–åœ°å›¾ JSON å¤±è´¥ï¼š{fullPath}\n{request.error}", this);
                     loadRoutine = null;
                     yield break;
                 }
 
                 json = request.downloadHandler.text;
             }
+        }
+        else
+        {
+            if (jsonSource == JsonSource.TextAsset)
+                Debug.LogError("[JsonMapLoader] Json Source æ˜¯ TextAssetï¼Œä½†æ²¡æœ‰æŒ‡å®š Map Json Assetã€‚", this);
+            else if (jsonSource == JsonSource.StreamingAssets)
+                Debug.LogError("[JsonMapLoader] Streaming Assets Relative Path ä¸èƒ½ä¸ºç©ºã€‚", this);
+            else
+                Debug.LogError("[JsonMapLoader] å½“å‰å…³å¡ä¸ Inspector éƒ½æ²¡æœ‰å¯ç”¨çš„ JSON æ¥æºã€‚", this);
+
+            loadRoutine = null;
+            yield break;
         }
 
         loadRoutine = null;
@@ -439,41 +473,41 @@ public class JsonMapLoader : MonoBehaviour
 
         if (tileMappings == null || tileMappings.Length == 0)
         {
-            errors.Add("Tile Mappings Îª¿Õ£¬ÖÁÉÙĞèÒªÅäÖÃÒ»¸ö±àºÅºÍ Prefab¡£");
+            errors.Add("Tile Mappings ä¸ºç©ºï¼Œè‡³å°‘éœ€è¦é…ç½®ä¸€ä¸ªç¼–å·å’Œ Prefabã€‚");
             return false;
         }
 
         for (int index = 0; index < tileMappings.Length; index++)
         {
             TilePrefabMapping mapping = tileMappings[index];
-            string label = $"Tile Mappings µÚ {index + 1} Ïî";
+            string label = $"Tile Mappings ç¬¬ {index + 1} é¡¹";
 
             if (mapping == null)
             {
-                errors.Add($"{label}Îª¿Õ¡£");
+                errors.Add($"{label}ä¸ºç©ºã€‚");
                 continue;
             }
 
             if (mapping.Id <= 0 || mapping.Id == ContinuationId)
             {
-                errors.Add($"{label}Ê¹ÓÃÁË±£Áô»òÎŞĞ§±àºÅ {mapping.Id}£¨0 ºÍ 99 ²»ÄÜÅäÖÃ£©¡£");
+                errors.Add($"{label}ä½¿ç”¨äº†ä¿ç•™æˆ–æ— æ•ˆç¼–å· {mapping.Id}ï¼ˆ0 å’Œ 99 ä¸èƒ½é…ç½®ï¼‰ã€‚");
                 continue;
             }
 
             if (lookup.ContainsKey(mapping.Id))
             {
-                errors.Add($"±àºÅ {mapping.Id} ÖØ¸´ÅäÖÃ¡£");
+                errors.Add($"ç¼–å· {mapping.Id} é‡å¤é…ç½®ã€‚");
                 continue;
             }
 
             if (mapping.Prefab == null)
-                errors.Add($"±àºÅ {mapping.Id}£¨{MappingName(mapping)}£©Ã»ÓĞÖ¸¶¨ Prefab¡£");
+                errors.Add($"ç¼–å· {mapping.Id}ï¼ˆ{MappingName(mapping)}ï¼‰æ²¡æœ‰æŒ‡å®š Prefabã€‚");
 
             if (mapping.Footprint.x < 1 || mapping.Footprint.y < 1)
             {
                 errors.Add(
-                    $"±àºÅ {mapping.Id}£¨{MappingName(mapping)}£©µÄ Footprint ±ØĞë´óÓÚµÈÓÚ (1, 1)£¬" +
-                    $"µ±Ç°Îª {mapping.Footprint}¡£");
+                    $"ç¼–å· {mapping.Id}ï¼ˆ{MappingName(mapping)}ï¼‰çš„ Footprint å¿…é¡»å¤§äºç­‰äº (1, 1)ï¼Œ" +
+                    $"å½“å‰ä¸º {mapping.Footprint}ã€‚");
             }
 
             lookup.Add(mapping.Id, mapping);
@@ -507,7 +541,7 @@ public class JsonMapLoader : MonoBehaviour
 
                 if (!lookup.TryGetValue(id, out TilePrefabMapping mapping))
                 {
-                    errors.Add($"grid µÚ {row + 1} ĞĞ¡¢µÚ {column + 1} ÁĞÊ¹ÓÃÁËÎ´Öª±àºÅ {id}¡£");
+                    errors.Add($"grid ç¬¬ {row + 1} è¡Œã€ç¬¬ {column + 1} åˆ—ä½¿ç”¨äº†æœªçŸ¥ç¼–å· {id}ã€‚");
                     continue;
                 }
 
@@ -516,9 +550,9 @@ public class JsonMapLoader : MonoBehaviour
                 if (useDefaultOrientation || mapping.Id == GroundId || initial.Min == initial.Max)
                 {
                     if (!MatchesGrid(grid, initial, allowEmpty: !requireContinuation99))
-                        errors.Add($"{DescribeAnchor(initial)} µÄÕ¼µØÔ½½ç»òÈ±ÉÙ 99¡£");
+                        errors.Add($"{DescribeAnchor(initial)} çš„å åœ°è¶Šç•Œæˆ–ç¼ºå°‘ 99ã€‚");
                     else if (!IsUnclaimed(initial, claimed))
-                        errors.Add($"{DescribeAnchor(initial)} µÄÕ¼Î»ÓëÆäËûÎïÌåÖØµş¡£");
+                        errors.Add($"{DescribeAnchor(initial)} çš„å ä½ä¸å…¶ä»–ç‰©ä½“é‡å ã€‚");
                     else
                         ClaimPlacement(initial, claimed, placements);
                     continue;
@@ -537,7 +571,7 @@ public class JsonMapLoader : MonoBehaviour
                     candidates.Add(initial);
 
                 if (candidates.Count == 0)
-                    errors.Add($"{DescribeAnchor(initial)} µÄ Footprint {mapping.Footprint} ÔÚËÄ¸ö·½Ïò¶¼ÕÒ²»µ½ÍêÕûÕ¼µØ¡£Çë¼ì²é 99 ºÍµØÍ¼±ß½ç¡£");
+                    errors.Add($"{DescribeAnchor(initial)} çš„ Footprint {mapping.Footprint} åœ¨å››ä¸ªæ–¹å‘éƒ½æ‰¾ä¸åˆ°å®Œæ•´å åœ°ã€‚è¯·æ£€æŸ¥ 99 å’Œåœ°å›¾è¾¹ç•Œã€‚");
                 else
                     pending.Add(candidates);
             }
@@ -563,7 +597,7 @@ public class JsonMapLoader : MonoBehaviour
             for (int column = 0; column < columns; column++)
             {
                 if (grid[row][column] == ContinuationId && !claimed[row, column])
-                    errors.Add($"grid µÚ {row + 1} ĞĞ¡¢µÚ {column + 1} ÁĞµÄ 99 Ã»ÓĞ±»ÈÎºÎ¶à¸ñÎïÌåÕ¼ÓÃ¡£");
+                    errors.Add($"grid ç¬¬ {row + 1} è¡Œã€ç¬¬ {column + 1} åˆ—çš„ 99 æ²¡æœ‰è¢«ä»»ä½•å¤šæ ¼ç‰©ä½“å ç”¨ã€‚");
             }
         }
 
@@ -595,7 +629,7 @@ public class JsonMapLoader : MonoBehaviour
     private static void ResolvePlacements(List<List<GridPlacement>> pending, bool[,] claimed,
                                           List<GridPlacement> placements, List<string> errors)
     {
-        // ÏÈ·ÖÅäÖ»ÓĞÒ»¸ö·½ÏòµÄÎïÌå£¬ÔÙÅÅ³ıËüÃÇÕ¼ÓÃµÄ 99¡£
+        // å…ˆåˆ†é…åªæœ‰ä¸€ä¸ªæ–¹å‘çš„ç‰©ä½“ï¼Œå†æ’é™¤å®ƒä»¬å ç”¨çš„ 99ã€‚
         bool progressed;
         do
         {
@@ -607,7 +641,7 @@ public class JsonMapLoader : MonoBehaviour
                 candidates.RemoveAll(candidate => !IsUnclaimed(candidate, claimed));
 
                 if (candidates.Count == 0)
-                    errors.Add($"{DescribeAnchor(anchor)} µÄÕ¼Î»ÓëÆäËûÎïÌåÖØµş¡£");
+                    errors.Add($"{DescribeAnchor(anchor)} çš„å ä½ä¸å…¶ä»–ç‰©ä½“é‡å ã€‚");
                 else if (candidates.Count == 1)
                     ClaimPlacement(candidates[0], claimed, placements);
                 else
@@ -621,7 +655,7 @@ public class JsonMapLoader : MonoBehaviour
         if (pending.Count == 0)
             return;
 
-        // ¾ÉµØÍ¼µÄ±àºÅ¸ñÔÚÄ¬ÈÏ·½ÏòµÄÆğµã¡£Õû×é¶¼ÄÜÓÃÄ¬ÈÏ·½ÏòÊ±ÑØÓÃÔ­°Ú·¨¡£
+        // æ—§åœ°å›¾çš„ç¼–å·æ ¼åœ¨é»˜è®¤æ–¹å‘çš„èµ·ç‚¹ã€‚æ•´ç»„éƒ½èƒ½ç”¨é»˜è®¤æ–¹å‘æ—¶æ²¿ç”¨åŸæ‘†æ³•ã€‚
         var trial = (bool[,])claimed.Clone();
         var defaults = new List<GridPlacement>(pending.Count);
         foreach (List<GridPlacement> candidates in pending)
@@ -641,7 +675,7 @@ public class JsonMapLoader : MonoBehaviour
         }
 
         foreach (List<GridPlacement> candidates in pending)
-            errors.Add($"{DescribeAnchor(candidates[0])} ÎŞ·¨Î¨Ò»ÅĞ¶Ï³¯Ïò£¬Çëµ÷Õû¸½½üµÄ 99£¬ÈÃËüÃÇÖ»ÊôÓÚÒ»¸öÎïÌå¡£");
+            errors.Add($"{DescribeAnchor(candidates[0])} æ— æ³•å”¯ä¸€åˆ¤æ–­æœå‘ï¼Œè¯·è°ƒæ•´é™„è¿‘çš„ 99ï¼Œè®©å®ƒä»¬åªå±äºä¸€ä¸ªç‰©ä½“ã€‚");
     }
 
     private static bool IsUnclaimed(GridPlacement placement, bool[,] claimed)
@@ -665,7 +699,7 @@ public class JsonMapLoader : MonoBehaviour
 
     private static string DescribeAnchor(GridPlacement placement)
     {
-        return $"µÚ {placement.Anchor.y + 1} ĞĞ¡¢µÚ {placement.Anchor.x + 1} ÁĞµÄ±àºÅ {placement.Mapping.Id}£¨{MappingName(placement.Mapping)}£©";
+        return $"ç¬¬ {placement.Anchor.y + 1} è¡Œã€ç¬¬ {placement.Anchor.x + 1} åˆ—çš„ç¼–å· {placement.Mapping.Id}ï¼ˆ{MappingName(placement.Mapping)}ï¼‰";
     }
 
     private void LogValidationMessages(List<string> messages)
@@ -682,7 +716,7 @@ public class JsonMapLoader : MonoBehaviour
     private static string MappingName(TilePrefabMapping mapping)
     {
         return string.IsNullOrWhiteSpace(mapping.DisplayName)
-            ? "Î´ÃüÃû"
+            ? "æœªå‘½å"
             : mapping.DisplayName.Trim();
     }
 }

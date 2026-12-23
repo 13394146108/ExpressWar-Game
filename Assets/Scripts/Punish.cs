@@ -2,11 +2,11 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 掉落惩罚：Tag 为 CanGrab 的快递直接碰到名为 Ground 的地面后，
+/// 掉落惩罚：Tag 为 CanGrab 的快递直接碰到 Tag 为 Ground 的地面后，
 /// 连续停留超过 DestroyDelay 秒就消失。中途离开地面会重新计时。
 ///
 /// 用法：把本脚本挂到场景里任意物体上（例如 Ground 或一个空的管理物体），
-/// 不需要手动拖引用；它会自己找 CanGrab 快递和 Ground。
+/// 不需要手动拖引用；它会自己找 CanGrab 快递和带 Ground Tag 的地面。
 /// </summary>
 public class Punish : MonoBehaviour
 {
@@ -14,8 +14,8 @@ public class Punish : MonoBehaviour
     [Tooltip("在 Ground 上连续停留多久后消失（秒）")]
     [Min(0f)] public float DestroyDelay = 4f;
 
-    [Tooltip("地面物体的名字（场景里那个正方体）")]
-    public string GroundObjectName = "Ground";
+    [Tooltip("地面物体的 Tag（在 Inspector 顶部 Tag 下拉框中设置）")]
+    public string GameObjectTag = "Ground";
 
     private const string GrabTag = "CanGrab";
 
@@ -60,7 +60,7 @@ public class Punish : MonoBehaviour
             if (timer >= DestroyDelay)
             {
                 groundTimers.Remove(rb);
-                Debug.Log($"[Punish] {rb.name} 在 {GroundObjectName} 上停留超过 {DestroyDelay:0.#} 秒，已销毁", this);
+                Debug.Log($"[Punish] {rb.name} 在 {GameObjectTag} 上停留超过 {DestroyDelay:0.#} 秒，已销毁", this);
                 Destroy(rb.gameObject);
                 continue;
             }
@@ -92,23 +92,28 @@ public class Punish : MonoBehaviour
     {
         if (!watchers.TryGetValue(rb, out ParcelGroundWatcher watcher) || watcher == null)
         {
-            watcher = rb.gameObject.AddComponent<ParcelGroundWatcher>();
+            // 快递被放下/放上货架时标签会被临时移除，这里可能把记录清掉但组件还在物体上，
+            // 所以先复用已有组件，避免 DisallowMultipleComponent 导致 AddComponent 返回 null。
+            watcher = rb.GetComponent<ParcelGroundWatcher>();
+            if (watcher == null)
+                watcher = rb.gameObject.AddComponent<ParcelGroundWatcher>();
+
             watchers[rb] = watcher;
         }
 
-        watcher.GroundName = GroundObjectName;
+        watcher.GroundTag = GameObjectTag;
         return watcher;
     }
 }
 
 /// <summary>
-/// 自动挂在快递上，用碰撞回调记录它当前是否直接压在 Ground 上。
+/// 自动挂在快递上，用碰撞回调记录它当前是否直接压在 Tag 为 Ground 的物体上。
 /// 由 Punish 在运行时添加，不需要在预制体里手动挂。
 /// </summary>
 [DisallowMultipleComponent]
 public class ParcelGroundWatcher : MonoBehaviour
 {
-    public string GroundName = "Ground";
+    public string GroundTag = "Ground";
 
     private int groundContacts;
 
@@ -137,9 +142,14 @@ public class ParcelGroundWatcher : MonoBehaviour
 
         GameObject go = collision.gameObject;
         if (go == null) return false;
-        if (go.name == GroundName) return true;
+        if (HasGroundTag(go)) return true;
 
         Transform parent = go.transform.parent;
-        return parent != null && parent.name == GroundName;
+        return parent != null && HasGroundTag(parent.gameObject);
+    }
+
+    private bool HasGroundTag(GameObject go)
+    {
+        return !string.IsNullOrEmpty(GroundTag) && go.CompareTag(GroundTag);
     }
 }
