@@ -82,8 +82,9 @@ public class LevelManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 选关按钮入口：记录关卡 Id 并加载游戏场景。成功返回 true。
-    /// 场景加载完成后，JsonMapLoader 会自动按该 Id 生成地图。
+    /// 选关入口：记录关卡 Id 并加载对应场景。
+    /// 优先级：配置了地图 JSON → 进入游戏场景按 JSON 生成；没有 JSON 但指定了场景 → 进入该场景；
+    /// 两者都没有 → 进入默认场景。成功返回 true。
     /// </summary>
     public bool StartLevel(int levelId)
     {
@@ -100,17 +101,63 @@ public class LevelManager : MonoBehaviour
             return false;
         }
 
-        int buildIndex;
-        if (!TryGetBuildIndex(database.gameSceneName, out buildIndex))
+        LevelDatabase.LevelStartMode mode = entry.ResolveStartMode();
+        string sceneName;
+        switch (mode)
         {
-            Debug.LogError(
-                $"[LevelManager] 场景 \"{database.gameSceneName}\" 不在 Build Settings 中。" +
-                "请打开 File → Build Settings，把游戏场景加入 Scenes In Build。", this);
-            return false;
+            case LevelDatabase.LevelStartMode.MapJson:
+                // 优先读 JSON：进入游戏场景，由 JsonMapLoader 读取该关绑定的 JSON。
+                sceneName = database.gameSceneName;
+                break;
+
+            case LevelDatabase.LevelStartMode.AssignedScene:
+                // 没有 JSON：直接进入条目里拖入的场景。
+                sceneName = entry.sceneName;
+                break;
+
+            default:
+                // JSON 和场景都没有：进入默认场景。
+                sceneName = database.gameSceneName;
+                break;
+        }
+
+        if (!TryGetBuildIndex(sceneName, out int buildIndex))
+        {
+            if (mode == LevelDatabase.LevelStartMode.AssignedScene)
+            {
+                // 指定场景无效（不在 Build Settings 或已被删除）→ 退回默认场景。
+                Debug.LogWarning(
+                    $"[LevelManager] 关卡 {levelId} 指定的场景 \"{sceneName}\" 不在 Build Settings 中，" +
+                    $"改为进入默认场景 \"{database.gameSceneName}\"。", this);
+                mode = LevelDatabase.LevelStartMode.DefaultScene;
+                sceneName = database.gameSceneName;
+            }
+
+            if (!TryGetBuildIndex(sceneName, out buildIndex))
+            {
+                Debug.LogError(
+                    $"[LevelManager] 场景 \"{sceneName}\" 不在 Build Settings 中。" +
+                    "请打开 File → Build Settings，把游戏场景加入 Scenes In Build。", this);
+                return false;
+            }
         }
 
         // 先记录，再切场景；新场景里 JsonMapLoader.Start() 时就能读到当前关卡。
         CurrentLevelId = levelId;
+
+        switch (mode)
+        {
+            case LevelDatabase.LevelStartMode.MapJson:
+                Debug.Log($"[LevelManager] 关卡 {levelId}：读取地图 JSON，进入游戏场景 \"{sceneName}\"。", this);
+                break;
+            case LevelDatabase.LevelStartMode.AssignedScene:
+                Debug.Log($"[LevelManager] 关卡 {levelId}：未配置地图 JSON，进入指定场景 \"{sceneName}\"。", this);
+                break;
+            default:
+                Debug.Log($"[LevelManager] 关卡 {levelId}：未配置地图 JSON 与场景，进入默认场景 \"{sceneName}\"。", this);
+                break;
+        }
+
         SceneManager.LoadScene(buildIndex);
         return true;
     }

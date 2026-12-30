@@ -3097,7 +3097,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &1016537760
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3112,7 +3112,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   jsonSource: 2
   streamingAssetsRelativePath: Maps/WarehouseMap.json
-  mapJsonAsset: {fileID: 4900000, guid: f8e92c135a5fef8499a4124cd754671b, type: 3}
+  mapJsonAsset: {fileID: 0}
   fallbackCellSize: 1
   generatedRootParent: {fileID: 0}
   loadOnStart: 1

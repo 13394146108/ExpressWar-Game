@@ -404,10 +404,10 @@ public class JsonMapLoader : MonoBehaviour
                 }
                 else
                 {
-                    // 直接打开游戏场景调试时允许回退到 Inspector 配置，避免拿不到关卡就白屏。
+                    // 直接打开游戏场景调试、或当前关卡未绑定地图 JSON 时，允许回退到 Inspector 配置，避免拿不到关卡就白屏。
                     Debug.LogWarning(
-                        "[JsonMapLoader] 当前没有已选关卡，回退到 Inspector 中配置的 JSON。" +
-                        "若要从选关界面进入，请检查 LevelManager 与 LevelDatabase 配置。", this);
+                        "[JsonMapLoader] 当前关卡未绑定地图 JSON（或尚未选关），回退到 Inspector 中配置的 JSON。" +
+                        "若要从选关界面按 JSON 进入，请在 LevelDatabase 里为该关卡指定地图 JSON。", this);
                     assetSource = mapJsonAsset;
                     relativePath = streamingAssetsRelativePath;
                 }

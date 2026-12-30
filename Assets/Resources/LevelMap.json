@@ -1,0 +1,23 @@
+{
+    "mapName": "世界 1",
+    "nodes": [
+        { "id": 1, "levelId": 1, "name": "关卡 1", "x": 0.0,  "y": 0.0,  "start": true },
+        { "id": 2, "levelId": 2, "name": "关卡 2", "x": 3.0,  "y": 0.0,  "start": false },
+        { "id": 3, "levelId": 3, "name": "关卡 3", "x": 6.0,  "y": 0.0,  "start": false },
+        { "id": 4, "levelId": 4, "name": "关卡 4", "x": 9.0,  "y": 0.0,  "start": false },
+        { "id": 5, "levelId": 5, "name": "关卡 5", "x": 12.0, "y": 2.2,  "start": false },
+        { "id": 6, "levelId": 6, "name": "关卡 6", "x": 12.0, "y": -2.2, "start": false },
+        { "id": 7, "levelId": 7, "name": "关卡 7", "x": 15.0, "y": 0.0,  "start": false },
+        { "id": 8, "levelId": 8, "name": "关卡 8", "x": 18.0, "y": 0.0,  "start": false }
+    ],
+    "edges": [
+        { "a": 1, "b": 2 },
+        { "a": 2, "b": 3 },
+        { "a": 3, "b": 4 },
+        { "a": 4, "b": 5 },
+        { "a": 4, "b": 6 },
+        { "a": 5, "b": 7 },
+        { "a": 6, "b": 7 },
+        { "a": 7, "b": 8 }
+    ]
+}

@@ -12,11 +12,61 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 777a7c5717bb2304d8e77e03fff4ef9c, type: 3}
   m_Name: LevelDatabase
   m_EditorClassIdentifier: 
-  gameSceneName: SampleScene
+  gameSceneName: SampleScene 1
   levels:
   - id: 1
     displayName: "\u5173\u5361 1"
+    mapJsonAsset: {fileID: 0}
+    streamingAssetsMapPath: 
+    sceneName: SampleScene 1
+    cameraPosition: {x: 0, y: 20, z: -10}
+    cameraRotation: {x: 35, y: 0, z: 0}
+  - id: 2
+    displayName: "\u5173\u5361 2"
+    mapJsonAsset: {fileID: 4900000, guid: 570e1a137687d244fa2306b291ae982d, type: 3}
+    streamingAssetsMapPath: 
+    sceneName: 
+    cameraPosition: {x: 0, y: 20, z: -10}
+    cameraRotation: {x: 35, y: 0, z: 0}
+  - id: 3
+    displayName: "\u5173\u5361 3"
     mapJsonAsset: {fileID: 4900000, guid: f8e92c135a5fef8499a4124cd754671b, type: 3}
-    streamingAssetsMapPath: Maps/WarehouseMap.json
+    streamingAssetsMapPath: 
+    sceneName: 
+    cameraPosition: {x: 0, y: 20, z: -10}
+    cameraRotation: {x: 35, y: 0, z: 0}
+  - id: 4
+    displayName: "\u5173\u5361 4"
+    mapJsonAsset: {fileID: 4900000, guid: f8e92c135a5fef8499a4124cd754671b, type: 3}
+    streamingAssetsMapPath: 
+    sceneName: 
+    cameraPosition: {x: 0, y: 20, z: -10}
+    cameraRotation: {x: 35, y: 0, z: 0}
+  - id: 5
+    displayName: "\u5173\u5361 5"
+    mapJsonAsset: {fileID: 4900000, guid: f8e92c135a5fef8499a4124cd754671b, type: 3}
+    streamingAssetsMapPath: 
+    sceneName: 
+    cameraPosition: {x: 0, y: 20, z: -10}
+    cameraRotation: {x: 35, y: 0, z: 0}
+  - id: 6
+    displayName: "\u5173\u5361 6"
+    mapJsonAsset: {fileID: 4900000, guid: f8e92c135a5fef8499a4124cd754671b, type: 3}
+    streamingAssetsMapPath: 
+    sceneName: 
+    cameraPosition: {x: 0, y: 20, z: -10}
+    cameraRotation: {x: 35, y: 0, z: 0}
+  - id: 7
+    displayName: "\u5173\u5361 7"
+    mapJsonAsset: {fileID: 4900000, guid: f8e92c135a5fef8499a4124cd754671b, type: 3}
+    streamingAssetsMapPath: 
+    sceneName: 
+    cameraPosition: {x: 0, y: 20, z: -10}
+    cameraRotation: {x: 35, y: 0, z: 0}
+  - id: 8
+    displayName: "\u5173\u5361 8"
+    mapJsonAsset: {fileID: 4900000, guid: f8e92c135a5fef8499a4124cd754671b, type: 3}
+    streamingAssetsMapPath: 
+    sceneName: 
     cameraPosition: {x: 0, y: 20, z: -10}
     cameraRotation: {x: 35, y: 0, z: 0}
